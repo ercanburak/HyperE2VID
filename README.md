@@ -23,7 +23,40 @@ In this work we present **HyperE2VID, a dynamic neural network architecture for 
 - The pretrained model of HyperE2VID can be found [here](https://drive.google.com/drive/folders/1UuGnKwSz5C9di-cVH1QzSFjgTRNqpYep).
 - For evaluation and analysis of HyperE2VID model, please use the codes in [EVREAL repository](https://github.com/ercanburak/EVREAL).
 - Instructions to generate training data can be found in the [datagen folder](datagen).
-- Training codes will be published soon.
+- Training codes are published in this repository. Please see below for [training instructions](#training).
+
+## Training
+
+### Installation
+
+Installing the packages required for training, in a conda environment named `hypere2vid`:
+
+```
+conda create -y -n hypere2vid python=3.12
+conda activate hypere2vid
+pip install torch torchvision
+pip install -r requirements.txt
+```
+
+The training code is tested with Python 3.12 and PyTorch 2.16, and with Python 3.8 and PyTorch 2.1.
+
+### Preparing the Training Data
+
+Please follow the instructions in the [datagen folder](datagen) to generate the training sequences and to convert them to the numpy memmap format, under the `data/train` folder. The sequences used for training are listed in [data/train.csv](data/train.csv) (239 sequences), and the ones used for validation are listed in [data/val.csv](data/val.csv) (41 sequences, every seventh one).
+
+### Running the Training
+
+```
+python train.py
+```
+
+The training settings are read from [config/hypere2vid.json](config/hypere2vid.json). Another config file can be given with the `-c` argument.
+
+For each training, a folder named with the start time of the training is created under the `trainings` folder. This folder contains a copy of the config file, the training log (`train.log`), and the model with the best validation loss (`model.pth`). Validation is performed every 5 epochs, and the model is saved whenever the validation loss improves.
+
+### Evaluating a Trained Model
+
+The saved `model.pth` file has the same format as the pretrained model, so it can be evaluated with [EVREAL](https://github.com/ercanburak/EVREAL).
 
 ## Citations
 

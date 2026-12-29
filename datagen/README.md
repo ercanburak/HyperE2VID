@@ -18,4 +18,34 @@
 ./generate_ecnn_data.sh
 ```
 
-This script processes config files under ``config`` one by one and generates a rosbag file for each one of them. This will take a long time (from several hours to one day). After finished, there should be 280 rosbag files, which are at least a few hundred megabytes each. 
+This script processes config files under ``config`` one by one and generates a rosbag file for each one of them. This will take a long time (from several hours to one day). After finished, there should be 280 rosbag files, which are at least a few hundred megabytes each. (ESIM fails for the config file ``000000135_config2d.txt`` with the error ``Check failed: image.type() == CV_8UC3 || image.type() == CV_8UC4``, so there is no rosbag file for that sequence.)
+
+* The training code reads the sequences in a numpy memmap format. The script ``bag_to_npy.py`` converts the events, images and optic flow maps of each rosbag file to this format. It does not need a ROS installation. The following commands install its requirements in a separate conda environment named `hypere2vid-tools`, and convert all the rosbag files in a folder (run from the root directory of this repository):
+
+```
+conda create -y -n hypere2vid-tools python=3.8
+conda activate hypere2vid-tools
+pip install -r datagen/requirements.txt
+python datagen/bag_to_npy.py <folder_of_rosbag_files> --output_dir data/train
+```
+
+After the conversion, the training data folder should look as follows:
+
+```
+├── HyperE2VID
+  ├── data
+    ├── train
+      ├── 000000000_out  # First sequence
+        ├── events_p.npy
+        ├── events_ts.npy
+        ├── events_xy.npy
+        ├── flow.npy
+        ├── flow_ts.npy
+        ├── image_event_indices.npy
+        ├── images.npy
+        ├── images_ts.npy
+        ├── metadata.json
+      ├── 000000001_out  # Second sequence
+      ├── ...
+```
+

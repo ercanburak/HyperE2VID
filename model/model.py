@@ -20,6 +20,18 @@ class E2VIDRecurrent(nn.Module):
         self.unetrecurrent.states = [None] * self.unetrecurrent.num_encoders
         self.prev_recs = None
 
+    def detach_states(self):
+        """
+        Detach the recurrent states from the computation graph, to truncate backpropagation through time.
+        """
+        detached_states = []
+        for state in self.unetrecurrent.states:
+            if type(state) is tuple:
+                detached_states.append(tuple(hidden.detach() for hidden in state))
+            else:
+                detached_states.append(state.detach())
+        self.unetrecurrent.states = detached_states
+
     def forward(self, event_tensor):
         """
         :param event_tensor: N x num_bins x H x W
