@@ -21,15 +21,14 @@ In this work we present **HyperE2VID, a dynamic neural network architecture for 
 - For more results and experimental analyses of HyperE2VID, please see the [interactive result analysis tool of EVREAL](https://ercanburak-evreal.hf.space/).
 - Model codes are published under the [model folder in this repository](model).
 - The pretrained model of HyperE2VID can be found [here](https://drive.google.com/drive/folders/1UuGnKwSz5C9di-cVH1QzSFjgTRNqpYep).
+- An inference script is published in this repository. Please see below for [reconstructing images from events](#reconstructing-images-from-events).
 - For evaluation and analysis of HyperE2VID model, please use the codes in [EVREAL repository](https://github.com/ercanburak/EVREAL).
 - Instructions to generate training data can be found in the [datagen folder](datagen).
 - Training codes are published in this repository. Please see below for [training instructions](#training).
 
-## Training
+## Installation
 
-### Installation
-
-Installing the packages required for training, in a conda environment named `hypere2vid`:
+Installing the packages required for inference and training, in a conda environment named `hypere2vid`:
 
 ```
 conda create -y -n hypere2vid python=3.12
@@ -38,7 +37,24 @@ pip install torch torchvision
 pip install -r requirements.txt
 ```
 
-The training code is tested with Python 3.12 and PyTorch 2.16, and with Python 3.8 and PyTorch 2.1.
+The code is tested with Python 3.12 and PyTorch 2.16, and with Python 3.8 and PyTorch 2.1.
+
+## Reconstructing Images from Events
+
+Download the [pretrained model](https://drive.google.com/drive/folders/1UuGnKwSz5C9di-cVH1QzSFjgTRNqpYep), and run:
+
+```
+python infer.py -c model.pth -i <events> -o <output_folder>
+```
+
+The reconstructed images are written to the output folder as PNG files, together with a `timestamps.txt` file that has the index and the timestamp (in seconds) of each image. The events are given in one of these formats:
+
+- A folder of NumPy memmap files, which is the format of the training data and of [EVREAL](https://github.com/ercanburak/EVREAL). The [tools of EVREAL](https://github.com/ercanburak/EVREAL/tree/main/tools) convert rosbag files and other formats to this format.
+- An HDF5 file. Reading HDF5 files requires `h5py` (`pip install h5py`).
+
+For quantitative evaluation, please use EVREAL.
+
+## Training
 
 ### Preparing the Training Data
 
@@ -56,7 +72,7 @@ For each training, a folder named with the start time of the training is created
 
 ### Evaluating a Trained Model
 
-The saved `model.pth` file has the same format as the pretrained model, so it can be evaluated with [EVREAL](https://github.com/ercanburak/EVREAL).
+The saved `model.pth` file has the same format as the pretrained model, so it can be evaluated with [EVREAL](https://github.com/ercanburak/EVREAL), and it can be given to `infer.py`.
 
 ## Citations
 
